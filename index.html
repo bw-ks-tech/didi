@@ -1,204 +1,665 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>오늘의 건강 식단</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>중년 건강 식단 플랜</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #fafaf8;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .diet-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
 
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+    /* ── 헤더 ── */
+    header {
+      text-align: center;
+      padding: 28px 0 18px;
+    }
+    header h1 {
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #2c4a2e;
+      margin: 0 0 8px;
+    }
+    header p {
+      font-size: 13px;
+      font-weight: 300;
+      color: #888;
+      margin: 0 0 12px;
+    }
+    .kcal-badge {
+      display: inline-block;
+      background: #e8f5e9;
+      color: #388e3c;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 14px;
+      border-radius: 20px;
+    }
 
-<style>
-  html, body {
-    margin: 0; padding: 0;
-    font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-    background: #EFE6D4;
-    min-height: 100vh;
-    color: #3D2E1F;
-  }
-  body {
-    display: flex; align-items: center; justify-content: center;
-    padding: 40px 20px;
-    background:
-      radial-gradient(at 20% 10%, #F0E6F4 0%, transparent 50%),
-      radial-gradient(at 80% 90%, #E8DCEE 0%, transparent 50%),
-      #EAE0EF;
-  }
-  #root { width: 100%; display: flex; justify-content: center; }
-  button { font-family: inherit; }
-</style>
+    /* ── 탭 네비게이션 ── */
+    .tab-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-family: 'Noto Sans KR', sans-serif;
+      border: 0.5px solid #ccc;
+      border-radius: 20px;
+      background: #fff;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #6a8f72;
+      color: #fff;
+      border-color: #6a8f72;
+    }
+
+    /* ── 탭 섹션 공통 ── */
+    .tab-section { display: none; }
+    .section-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #3a6b44;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #d7e8d9;
+    }
+
+    /* ── 식단 탭 ── */
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .day-card {
+      background: #fff;
+      border: 0.5px solid #d7e8d9;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .day-header {
+      padding: 8px 12px;
+      background: #f1f8f2;
+      border-bottom: 0.5px solid #d7e8d9;
+    }
+    .day-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #3a6b44;
+    }
+    .day-kcal {
+      font-size: 11px;
+      color: #5a8f6a;
+      margin-top: 2px;
+    }
+    .meal-list {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .meal-type {
+      font-size: 10px;
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-weight: 500;
+      white-space: nowrap;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .breakfast { background: #f4a261; }
+    .lunch     { background: #6a8f72; }
+    .dinner    { background: #7b9dc9; }
+    .meal-info { flex: 1; }
+    .meal-name {
+      font-size: 11px;
+      font-weight: 400;
+      color: #444;
+      line-height: 1.4;
+    }
+    .meal-kcal {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    /* ── 운동 탭 ── */
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .ex-card {
+      background: #fff;
+      border: 0.5px solid #d7e8d9;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .ex-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .ex-info { flex: 1; }
+    .ex-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #2c4a2e;
+      margin-bottom: 4px;
+    }
+    .ex-desc {
+      font-size: 11px;
+      color: #777;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .ex-kcal-bar {
+      background: #eee;
+      border-radius: 4px;
+      height: 5px;
+      margin-bottom: 5px;
+    }
+    .ex-kcal-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+    .ex-kcal-label {
+      font-size: 10px;
+      color: #999;
+    }
+    .schedule-box {
+      background: #f8f4ee;
+      border: 0.5px solid #e0d4c0;
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .schedule-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #5a4a3a;
+      margin-bottom: 10px;
+    }
+    .schedule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .schedule-list li {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+      padding-left: 14px;
+      position: relative;
+    }
+    .schedule-list li::before {
+      content: '•';
+      color: #c49a6c;
+      position: absolute;
+      left: 0;
+    }
+
+    /* ── 건강 팁 탭 ── */
+    .tips-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tip-box {
+      border: 0.5px solid;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .tip-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .tip-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tip-list li {
+      font-size: 12px;
+      color: #555;
+      line-height: 1.6;
+      padding-left: 18px;
+      position: relative;
+    }
+    .tip-list li::before {
+      content: '✦';
+      color: #c49a6c;
+      position: absolute;
+      left: 0;
+      font-size: 9px;
+      top: 4px;
+    }
+
+    /* ── 반응형 ── */
+    @media (max-width: 400px) {
+      .meals-grid { grid-template-columns: 1fr; }
+      .exercise-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<div id="root"></div>
+<div class="diet-wrap">
 
-<script type="text/babel" src="ios-frame.jsx"></script>
-<script type="text/babel" src="tweaks-panel.jsx"></script>
-<script type="text/babel" src="screens.jsx"></script>
+  <!-- 헤더 -->
+  <header>
+    <h1>🌿 중년 건강 식단 플랜</h1>
+    <p>50~60대 남녀를 위한 맞춤 영양 가이드</p>
+    <span class="kcal-badge">하루 권장 1,600~1,800 kcal 기준</span>
+  </header>
 
-<script type="text/babel" data-presets="env,react">
-const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "palette": [
-    "#B49ACB",
-    "#8E72A8",
-    "#EFE7F3"
-  ],
-  "textScale": 1,
-  "resultLayout": "card",
-  "screen": "result"
-}/*EDITMODE-END*/;
+  <!-- 탭 네비게이션 -->
+  <nav class="tab-row">
+    <button class="tab-btn" onclick="showTab('meals', this)">🥗 일주일 식단</button>
+    <button class="tab-btn" onclick="showTab('exercise', this)">🏃 운동 추천</button>
+    <button class="tab-btn" onclick="showTab('tips', this)">💡 건강 팁</button>
+  </nav>
 
-// 팔레트 정의 — [accent, accentDeep, bgTone]
-const PALETTES = {
-  '#E89B5C': { // 따뜻한 주황 (기본)
-    bg: '#F7EFE0',
-    card: '#FFFCF5',
-    border: '#EADFC9',
-    text: '#3D2E1F',
-    muted: '#8A7560',
-    accent: '#E89B5C',
-    accentDeep: '#C97A3A',
-    accentSoft: '#FBE5CC',
-    accentShadow: '#B36A2C',
-  },
-  '#D97757': { // 깊은 테라코타
-    bg: '#F5EBDD',
-    card: '#FFFCF4',
-    border: '#E8DCC4',
-    text: '#3A2818',
-    muted: '#8A6F58',
-    accent: '#D97757',
-    accentDeep: '#B45A3E',
-    accentSoft: '#F7DCC8',
-    accentShadow: '#9D4A2E',
-  },
-  '#C8946A': { // 카멜 베이지
-    bg: '#F4ECDB',
-    card: '#FFFBF1',
-    border: '#E5D8BD',
-    text: '#3C2D1B',
-    muted: '#8C7359',
-    accent: '#C8946A',
-    accentDeep: '#A0734A',
-    accentSoft: '#F1E0C6',
-    accentShadow: '#86603E',
-  },
-  '#7A9A6E': { // 세이지 그린 (부드러운 자연 톤)
-    bg: '#F1ECDB',
-    card: '#FBF8EE',
-    border: '#DFD8BF',
-    text: '#2F2E20',
-    muted: '#736E50',
-    accent: '#7A9A6E',
-    accentDeep: '#5C7E52',
-    accentSoft: '#DDE7CE',
-    accentShadow: '#476841',
-  },
-  '#B49ACB': { // 옅은 보라 — 따뜻한 라벤더 (기본)
-    bg: '#F1EBF5',
-    card: '#FBF7FD',
-    border: '#E1D5E8',
-    text: '#2E2438',
-    muted: '#7C6B8C',
-    accent: '#B49ACB',
-    accentDeep: '#8E72A8',
-    accentSoft: '#E5D9EE',
-    accentShadow: '#6B527F',
-  },
-};
+  <!-- ── 식단 탭 ── -->
+  <section id="tab-meals" class="tab-section">
+    <div class="section-title">일주일 건강 식단표</div>
+    <div class="meals-grid">
 
-function App() {
-  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
-  const accent = Array.isArray(t.palette) ? t.palette[0] : t.palette;
-  const theme = PALETTES[accent] || PALETTES['#B49ACB'];
+      <!-- 월요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">월요일</div>
+          <div class="day-kcal">총 1,680 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">현미밥 + 된장국 + 두부조림 + 나물</div>
+              <div class="meal-kcal">약 490 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">닭가슴살 샐러드 + 잡곡빵 1개</div>
+              <div class="meal-kcal">약 580 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">연두부찌개 + 현미밥 + 미역줄기볶음</div>
+              <div class="meal-kcal">약 610 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  const [screen, setScreen] = React.useState(t.screen || 'home');
-  const [mealId, setMealId] = React.useState(meals[0].id);
-  const [voiceOn, setVoiceOn] = React.useState(false);
-  const meal = meals.find(m => m.id === mealId) || meals[0];
+      <!-- 화요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">화요일</div>
+          <div class="day-kcal">총 1,650 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">오트밀 + 저지방우유 + 삶은달걀 1개</div>
+              <div class="meal-kcal">약 460 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">비빔밥 (나물 듬뿍, 고추장 소량)</div>
+              <div class="meal-kcal">약 590 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">조기구이 + 현미밥 + 시래기국</div>
+              <div class="meal-kcal">약 600 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  // tweak으로 화면 강제 점프
-  React.useEffect(() => {
-    if (t.screen && t.screen !== screen) setScreen(t.screen);
-    // eslint-disable-next-line
-  }, [t.screen]);
+      <!-- 수요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">수요일</div>
+          <div class="day-kcal">총 1,700 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">통밀토스트 2장 + 아보카도 + 블랙커피</div>
+              <div class="meal-kcal">약 480 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">콩나물국밥 + 깍두기 + 계란찜</div>
+              <div class="meal-kcal">약 620 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">삼치구이 + 잡곡밥 + 청경채볶음</div>
+              <div class="meal-kcal">약 600 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  const pickRandom = () => {
-    setScreen('loading');
-    // 이전 추천과 다른 메뉴 무작위 선택
-    setTimeout(() => {
-      const others = meals.filter(m => m.id !== mealId);
-      const next = others[Math.floor(Math.random() * others.length)];
-      setMealId(next.id);
-      setScreen('result');
-    }, 1400);
-  };
+      <!-- 목요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">목요일</div>
+          <div class="day-kcal">총 1,620 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">두유 + 견과류 한줌 + 바나나 1개</div>
+              <div class="meal-kcal">약 420 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">순두부찌개 + 현미밥 + 무생채</div>
+              <div class="meal-kcal">약 560 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">닭죽(현미) + 김구이 + 배추김치 소량</div>
+              <div class="meal-kcal">약 640 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  let currentScreen;
-  if (screen === 'home') {
-    currentScreen = <HomeScreen onPick={pickRandom} theme={theme} scale={t.textScale} voiceOn={voiceOn} setVoiceOn={setVoiceOn} />;
-  } else if (screen === 'loading') {
-    currentScreen = <LoadingScreen theme={theme} scale={t.textScale} />;
-  } else if (screen === 'result') {
-    currentScreen = <ResultScreen
-      meal={meal}
-      onAgain={pickRandom}
-      onDetail={() => setScreen('detail')}
-      onHome={() => setScreen('home')}
-      theme={theme} scale={t.textScale} voiceOn={voiceOn}
-      layout={t.resultLayout}
-    />;
-  } else if (screen === 'detail') {
-    currentScreen = <DetailScreen meal={meal} onBack={() => setScreen('result')} theme={theme} scale={t.textScale} />;
+      <!-- 금요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">금요일</div>
+          <div class="day-kcal">총 1,680 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">그릭요거트 + 블루베리 + 아몬드 10알</div>
+              <div class="meal-kcal">약 450 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">쌈밥 (보쌈 소량 + 쌈채소 듬뿍)</div>
+              <div class="meal-kcal">약 610 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">연어스테이크 + 퀴노아 + 브로콜리</div>
+              <div class="meal-kcal">약 620 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 토요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">토요일</div>
+          <div class="day-kcal">총 1,750 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">현미밥 + 미소국 + 낫토 + 시금치무침</div>
+              <div class="meal-kcal">약 510 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">한정식풍 (잡곡밥 + 반찬 4~5가지)</div>
+              <div class="meal-kcal">약 640 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">채소전(감자·애호박) + 된장찌개</div>
+              <div class="meal-kcal">약 600 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 일요일 -->
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-name">일요일</div>
+          <div class="day-kcal">총 1,600 kcal</div>
+        </div>
+        <div class="meal-list">
+          <div class="meal-row">
+            <span class="meal-type breakfast">아침</span>
+            <div class="meal-info">
+              <div class="meal-name">팥죽(설탕 없이) + 견과류믹스</div>
+              <div class="meal-kcal">약 430 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type lunch">점심</span>
+            <div class="meal-info">
+              <div class="meal-name">황태국 + 현미밥 + 두부김치</div>
+              <div class="meal-kcal">약 570 kcal</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <span class="meal-type dinner">저녁</span>
+            <div class="meal-info">
+              <div class="meal-name">버섯솥밥 + 나물3종 + 맑은 국</div>
+              <div class="meal-kcal">약 600 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 운동 탭 ── -->
+  <section id="tab-exercise" class="tab-section">
+    <div class="section-title">중년층 추천 운동 (30분 기준 소모 칼로리)</div>
+    <div class="exercise-grid">
+
+      <div class="ex-card">
+        <div class="ex-icon" style="background:#e8f5e9;">🚶</div>
+        <div class="ex-info">
+          <div class="ex-name">빠른 걷기</div>
+          <div class="ex-desc">관절 부담 없이 지방을 태우는 최고의 유산소 운동</div>
+          <div class="ex-kcal-bar"><div class="ex-kcal-fill" style="width:45%;background:#6a8f72;"></div></div>
+          <div class="ex-kcal-label">약 130~150 kcal / 30분</div>
+        </div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-icon" style="background:#e3f2fd;">🏊</div>
+        <div class="ex-info">
+          <div class="ex-name">수영·수중걷기</div>
+          <div class="ex-desc">전신 근육 사용, 관절 보호, 심폐 기능 향상</div>
+          <div class="ex-kcal-bar"><div class="ex-kcal-fill" style="width:75%;background:#7b9dc9;"></div></div>
+          <div class="ex-kcal-label">약 220~260 kcal / 30분</div>
+        </div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-icon" style="background:#fff3e0;">🚲</div>
+        <div class="ex-info">
+          <div class="ex-name">자전거·실내사이클</div>
+          <div class="ex-desc">하체 근력과 심폐 강화, 무릎 부담 최소화</div>
+          <div class="ex-kcal-bar"><div class="ex-kcal-fill" style="width:65%;background:#f4a261;"></div></div>
+          <div class="ex-kcal-label">약 190~220 kcal / 30분</div>
+        </div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-icon" style="background:#fce4ec;">🧘</div>
+        <div class="ex-info">
+          <div class="ex-name">요가·스트레칭</div>
+          <div class="ex-desc">유연성·균형 향상, 스트레스 해소, 낙상 예방</div>
+          <div class="ex-kcal-bar"><div class="ex-kcal-fill" style="width:25%;background:#d4a5b5;"></div></div>
+          <div class="ex-kcal-label">약 70~100 kcal / 30분</div>
+        </div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-icon" style="background:#f3e5f5;">💪</div>
+        <div class="ex-info">
+          <div class="ex-name">저강도 근력 운동</div>
+          <div class="ex-desc">스쿼트·밴드운동으로 근감소증 예방, 기초대사율 향상</div>
+          <div class="ex-kcal-bar"><div class="ex-kcal-fill" style="width:55%;background:#9b7fc4;"></div></div>
+          <div class="ex-kcal-label">약 150~180 kcal / 30분</div>
+        </div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-icon" style="background:#e8f5e9;">⛳</div>
+        <div class="ex-info">
+          <div class="ex-name">골프·등산</div>
+          <div class="ex-desc">자연 속 유산소 활동, 사회적 교류 + 체력 향상</div>
+          <div class="ex-kcal-bar"><div class="ex-kcal-fill" style="width:70%;background:#6a8f72;"></div></div>
+          <div class="ex-kcal-label">약 200~280 kcal / 30분</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="schedule-box">
+      <div class="schedule-title">📅 주간 운동 권장 스케줄</div>
+      <ul class="schedule-list">
+        <li>유산소 운동 (걷기·수영 등): 주 4~5회, 30~40분</li>
+        <li>근력 운동: 주 2~3회, 20~30분 (격일 권장)</li>
+        <li>요가·스트레칭: 매일 10~15분 (취침 전 루틴 추천)</li>
+        <li>운동 강도: 대화 가능한 수준의 중강도 유지 (과호흡 주의)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── 건강 팁 탭 ── -->
+  <section id="tab-tips" class="tab-section">
+    <div class="section-title">50~60대 건강 다이어트 핵심 원칙</div>
+    <div class="tips-grid">
+
+      <div class="tip-box" style="background:#f2f8f3; border-color:#c3dfc8;">
+        <div class="tip-title" style="color:#3a6b44;">🥦 식사 원칙</div>
+        <ul class="tip-list">
+          <li>단백질을 충분히 섭취 (닭가슴살, 두부, 생선, 콩류 등)</li>
+          <li>흰쌀밥 대신 현미·잡곡밥으로 혈당 조절</li>
+          <li>채소를 매 끼니 듬뿍, 식이섬유로 포만감 유지</li>
+          <li>나트륨 줄이기 — 국물은 적게, 양념은 소량</li>
+          <li>가공식품·술 최소화 (빈 칼로리 차단)</li>
+          <li>하루 물 1.5~2L 꾸준히 마시기</li>
+          <li>오메가-3 풍부한 생선 주 2회 이상 섭취</li>
+        </ul>
+      </div>
+
+      <div class="tip-box" style="background:#fdf6ee; border-color:#e0cdb0;">
+        <div class="tip-title" style="color:#7a5c3a;">⚠️ 주의사항</div>
+        <ul class="tip-list">
+          <li>급격한 칼로리 제한 금지 — 근육 손실·영양 결핍 위험</li>
+          <li>저강도라도 꾸준한 운동이 단기 다이어트보다 효과적</li>
+          <li>여성: 폐경 후 칼슘·비타민D 보충으로 골다공증 예방</li>
+          <li>남성: 복부비만·음주 절제로 대사증후군 관리</li>
+          <li>현실적 목표 설정 — 월 1~2kg 감량이 적정 속도</li>
+        </ul>
+      </div>
+
+      <div class="tip-box" style="background:#f0f4fb; border-color:#c0cfe8;">
+        <div class="tip-title" style="color:#2c4a7a;">🌙 생활 습관</div>
+        <ul class="tip-list">
+          <li>취침 3시간 전 식사 마무리 — 야식 습관 차단</li>
+          <li>수면 7~8시간 확보 (수면 부족은 식욕 호르몬 교란)</li>
+          <li>천천히 20분 이상 식사 — 포만 신호 느끼기</li>
+          <li>스트레스 관리 (명상·산책·취미 활동으로 코르티솔 억제)</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function showTab(tabName, clickedBtn) {
+    ['meals', 'exercise', 'tips'].forEach(function(t) {
+      document.getElementById('tab-' + t).style.display = 'none';
+    });
+    document.getElementById('tab-' + tabName).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    clickedBtn.classList.add('active');
   }
 
-  return (
-    <div data-screen-label={`0${['home','loading','result','detail'].indexOf(screen)+1} ${screen}`}>
-      <IOSDevice width={402} height={874}>
-        <div style={{ height: '100%', overflow: 'auto', background: theme.bg }}>
-          {currentScreen}
-        </div>
-      </IOSDevice>
-
-      <TweaksPanel title="Tweaks">
-        <TweakSection label="화면 이동" />
-        <TweakRadio label="화면" value={screen}
-          options={['home', 'result', 'detail']}
-          onChange={(v) => { setScreen(v); setTweak('screen', v); }} />
-
-        <TweakSection label="분위기" />
-        <TweakColor label="색상 팔레트" value={t.palette}
-          options={[
-            ['#B49ACB', '#8E72A8', '#EFE7F3'],
-            ['#E89B5C', '#C97A3A', '#F7EAD6'],
-            ['#D97757', '#B45A3E', '#F5EBDD'],
-            ['#C8946A', '#A0734A', '#F4ECDB'],
-            ['#7A9A6E', '#5C7E52', '#F1ECDB'],
-          ]}
-          onChange={(v) => setTweak('palette', v)} />
-
-        <TweakSection label="접근성" />
-        <TweakRadio label="글씨 크기"
-          value={t.textScale === 0.9 ? '보통' : t.textScale === 1.0 ? '큼' : '아주 큼'}
-          options={['보통', '큼', '아주 큼']}
-          onChange={(v) => setTweak('textScale',
-            v === '보통' ? 0.9 : v === '큼' ? 1.0 : 1.15)} />
-        <TweakToggle label="음성 안내 표시" value={voiceOn}
-          onChange={setVoiceOn} />
-
-        <TweakSection label="결과 화면 레이아웃" />
-        <TweakRadio label="음식 사진" value={t.resultLayout}
-          options={['card', 'full']}
-          onChange={(v) => setTweak('resultLayout', v)} />
-      </TweaksPanel>
-    </div>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  window.onload = function() {
+    showTab('meals', document.querySelector('.tab-btn'));
+  };
 </script>
 </body>
 </html>
